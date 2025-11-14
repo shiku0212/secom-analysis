@@ -1,0 +1,7 @@
+Data file: secom.data
+Rows: 1567, Cols: 590
+Dropped cols (> 50.0% missing): 28
+Constant cols: 116
+Labels attached. See supervised_cv_results.csv
+IsolationForest outliers: 32
+Files saved in folder: analysis_results

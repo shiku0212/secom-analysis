@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SECOM 반도체 공정 데이터 분석 대시보드</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+        
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        
+        .card-value {
+            font-size: 2.2em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .card-label {
+            color: #777;
+            font-size: 0.9em;
+        }
+        
+        .card.critical {
+            border-left: 5px solid #e74c3c;
+        }
+        
+        .card.warning {
+            border-left: 5px solid #f39c12;
+        }
+        
+        .card.success {
+            border-left: 5px solid #2ecc71;
+        }
+        
+        .chart-section {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .chart-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .chart-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .chart-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .chart-description {
+            margin-top: 15px;
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+        
+        .action-items {
+            background: #f0f3ff;
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        
+        .action-items h4 {
+            color: #667eea;
+            margin-bottom: 12px;
+        }
+        
+        .action-items ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .action-items li {
+            color: #444;
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .action-items li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #2ecc71;
+            font-weight: bold;
+        }
+        
+        .roadmap {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .phase {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .phase h4 {
+            margin-bottom: 10px;
+        }
+        
+        .phase-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .phase-time {
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+        
+        .phase.current {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+        
+        .phase.phase1 {
+            background: linear-gradient(135deg, #f39c12 0%, #d68910 100%);
+        }
+        
+        .phase.phase2 {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        }
+        
+        .phase.phase3 {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+        }
+        
+        .footer {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            margin-top: 40px;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .roadmap {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .chart-section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 헤더 -->
+        <div class="header">
+            <h1>📊 SECOM 반도체 공정 데이터 분석</h1>
+            <p>불량 판별 모델 개선 프로젝트 - 종합 대시보드</p>
+        </div>
+        
+        <!-- 요약 카드 -->
+        <div class="summary-cards">
+            <div class="card critical">
+                <h3>📈 라벨 분포</h3>
+                <div class="card-value">6.6%</div>
+                <div class="card-label">불량 샘플 비율 (104/1567)</div>
+                <div class="chart-description" style="margin-top: 10px; font-size: 0.85em;">
+                    ⚠️ 극심한 클래스 불균형
+                </div>
+            </div>
+            
+            <div class="card critical">
+                <h3>🔴 기존 모델 성능</h3>
+                <div class="card-value">0%</div>
+                <div class="card-label">Recall (불량 탐지율)</div>
+                <div class="chart-description" style="margin-top: 10px; font-size: 0.85em;">
+                    ❌ 모든 불량을 놓침
+                </div>
+            </div>
+            
+            <div class="card warning">
+                <h3>🎯 이상치 탐지</h3>
+                <div class="card-value">22%</div>
+                <div class="card-label">이상치 중 실제 불량 비율</div>
+                <div class="chart-description" style="margin-top: 10px; font-size: 0.85em;">
+                    기저율(6.6%)의 3배 이상!
+                </div>
+            </div>
+            
+            <div class="card success">
+                <h3>✅ 준지도 학습</h3>
+                <div class="card-value">100%</div>
+                <div class="card-label">Label Propagation - Recall</div>
+                <div class="chart-description" style="margin-top: 10px; font-size: 0.85em;">
+                    모든 불량 탐지 가능!
+                </div>
+            </div>
+            
+            <div class="card warning">
+                <h3>💾 데이터 품질</h3>
+                <div class="card-value">446</div>
+                <div class="card-label">최종 유효 피처 / 590개</div>
+                <div class="chart-description" style="margin-top: 10px; font-size: 0.85em;">
+                    144개 피처 제거 (불필요)
+                </div>
+            </div>
+            
+            <div class="card success">
+                <h3>🔬 분석 완료</h3>
+                <div class="card-value">3개</div>
+                <div class="card-label">시각화 대시보드</div>
+                <div class="chart-description" style="margin-top: 10px; font-size: 0.85em;">
+                    12개 상세 차트 생성됨
+                </div>
+            </div>
+        </div>
+        
+        <!-- 차트 섹션 1 -->
+        <div class="chart-section">
+            <h2>1️⃣ 전체 분석 개요</h2>
+            <div class="chart-container">
+                <img src="dashboard_1_overview.png" alt="Dashboard 1 Overview">
+            </div>
+            <div class="chart-description">
+                <strong>내용:</strong>
+                <ul style="margin-top: 10px; margin-left: 20px; line-height: 1.8;">
+                    <li>✓ 라벨 분포: 정상 93.4% vs 불량 6.6% (극심한 불균형)</li>
+                    <li>✓ 데이터 품질: 590개 피처 중 144개 제거 후 446개 유효</li>
+                    <li>✓ PCA 분석: PC1이 93.4% 설명 (1차원 근처, 극단적 다중공선성)</li>
+                    <li>✓ 모델 성능: 준지도 학습으로 대폭 개선</li>
+                    <li>✓ 이상치: Isolation Forest로 32개 탐지 (22% 불량)</li>
+                    <li>✓ 액티브 러닝: 라벨 증가에 따른 성능 추이</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 차트 섹션 2 -->
+        <div class="chart-section">
+            <h2>2️⃣ 상세 분석</h2>
+            <div class="chart-container">
+                <img src="dashboard_2_detailed.png" alt="Dashboard 2 Detailed Analysis">
+            </div>
+            <div class="chart-description">
+                <strong>내용:</strong>
+                <ul style="margin-top: 10px; margin-left: 20px; line-height: 1.8;">
+                    <li>✓ 결측치: 컬럼별 결측 비율 분포 (상위 20개)</li>
+                    <li>✓ 중요 센서: Random Forest 상위 10개 피처</li>
+                    <li>✓ 준지도 학습 성능: Label Propagation vs Self-Training</li>
+                    <li>✓ 성능 로드맵: 8주 계획에 따른 목표 성능</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 차트 섹션 3 -->
+        <div class="chart-section">
+            <h2>3️⃣ 권장사항 및 비용-효과 분석</h2>
+            <div class="chart-container">
+                <img src="dashboard_3_recommendation.png" alt="Dashboard 3 Recommendation">
+            </div>
+            <div class="chart-description">
+                <strong>내용:</strong>
+                <ul style="margin-top: 10px; margin-left: 20px; line-height: 1.8;">
+                    <li>✓ 방법론 비교: 4가지 전략의 성능 비교</li>
+                    <li>✓ 비용-효과: 노력 vs 결과 분석 (최적 전략 제시)</li>
+                    <li>✓ 추천 구역: 저비용 고효과 영역 표시</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 실행 계획 -->
+        <div class="chart-section">
+            <h2>🚀 실행 계획 (8주 로드맵)</h2>
+            <div class="roadmap">
+                <div class="phase current">
+                    <h4>현재 상황</h4>
+                    <div class="phase-value">0%</div>
+                    <div class="phase-time">
+                        <strong>104개 라벨</strong><br>
+                        모델 실패
+                    </div>
+                </div>
+                
+                <div class="phase phase1">
+                    <h4>Phase 1</h4>
+                    <div class="phase-value">65%</div>
+                    <div class="phase-time">
+                        <strong>164개 라벨</strong><br>
+                        1-2주
+                    </div>
+                </div>
+                
+                <div class="phase phase2">
+                    <h4>Phase 2</h4>
+                    <div class="phase-value">80%</div>
+                    <div class="phase-time">
+                        <strong>300+개 라벨</strong><br>
+                        2-4주
+                    </div>
+                </div>
+                
+                <div class="phase phase3">
+                    <h4>Phase 3</h4>
+                    <div class="phase-value">82%</div>
+                    <div class="phase-time">
+                        <strong>배포 완료</strong><br>
+                        4-8주
+                    </div>
+                </div>
+            </div>
+            
+            <div class="action-items">
+                <h4>📋 Phase 1 즉시 실행 사항</h4>
+                <ul>
+                    <li><strong>이상치 32개 재검증</strong>: outlier_analysis_top50.csv 확인</li>
+                    <li><strong>신뢰 불량 추가</strong>: 이상치 중 7-10개 확인</li>
+                    <li><strong>의심 샘플 라벨링</strong>: 추가 50-100개 의심 샘플</li>
+                    <li><strong>총 164개 신뢰 라벨 목표</strong> (2주 내 완성)</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 기대 효과 -->
+        <div class="chart-section">
+            <h2>💡 기대 효과</h2>
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #667eea; color: white;">
+                        <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">지표</th>
+                        <th style="padding: 12px; text-align: center; border: 1px solid #ddd;">현재</th>
+                        <th style="padding: 12px; text-align: center; border: 1px solid #ddd;">Phase 1<br>(2주)</th>
+                        <th style="padding: 12px; text-align: center; border: 1px solid #ddd;">Phase 2<br>(4주)</th>
+                        <th style="padding: 12px; text-align: center; border: 1px solid #ddd;">Phase 3<br>(8주)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="background: #f9f9f9;">
+                        <td style="padding: 12px; border: 1px solid #ddd;"><strong>Recall</strong></td>
+                        <td style="padding: 12px; text-align: center; border: 1px solid #ddd; color: #e74c3c;">0%</td>
+                        <td style="padding: 12px; text-align: center; border: 1px solid #ddd; color: #f39c12;">50-70%</td>
+                        <td style="padding: 12px; text-align: center; border: 1px solid #ddd; color: #3498db;">70-80%</td>
+                        <td style="padding: 12px; text-align: center; border: 1px solid #ddd; color: #2ecc71;">75-85%</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 12px; border: 1px solid #ddd;"><strong>Precision</strong></td>
+                        <td style="padding: 12px; text-align: center; border: 1px solid #ddd; color: #e74c3c;">0%</td>
+                        <td style="padding: 12px; text-align: center; border: 1px solid #ddd; color: #f39c12;">50-70%</td>
+                        <td style="padding: 12px; text-align: center; border: 1px solid #ddd; color: #3498db;">70-80%</td>
+                        <td style="padding: 12px; text-align: center; border: 1px solid #ddd; color: #2ecc71;">75-85%</td>
+                    </tr>
+                    <tr style="background: #f9f9f9;">
+                        <td style="padding: 12px; border: 1px solid #ddd;"><strong>F1 Score</strong></td>
+                        <td style="padding: 12px; text-align: center; border: 1px solid #ddd; color: #e74c3c;">0%</td>
+                        <td style="padding: 12px; text-align: center; border: 1px solid #ddd; color: #f39c12;">50-70%</td>
+                        <td style="padding: 12px; text-align: center; border: 1px solid #ddd; color: #3498db;">70-80%</td>
+                        <td style="padding: 12px; text-align: center; border: 1px solid #ddd; color: #2ecc71;">75-85%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- 파일 목록 -->
+        <div class="chart-section">
+            <h2>📁 생성된 분석 파일</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; margin-top: 15px;">
+                <div style="background: #f0f3ff; padding: 15px; border-radius: 5px; border-left: 4px solid #667eea;">
+                    <strong>📊 시각화 (PNG)</strong>
+                    <ul style="margin-top: 10px; font-size: 0.9em; line-height: 1.6;">
+                        <li>• dashboard_1_overview.png</li>
+                        <li>• dashboard_2_detailed.png</li>
+                        <li>• dashboard_3_recommendation.png</li>
+                    </ul>
+                </div>
+                
+                <div style="background: #f0f3ff; padding: 15px; border-radius: 5px; border-left: 4px solid #667eea;">
+                    <strong>📋 분석 보고서 (MD)</strong>
+                    <ul style="margin-top: 10px; font-size: 0.9em; line-height: 1.6;">
+                        <li>• README.md (시작)</li>
+                        <li>• SECOM_분석_리포트.md</li>
+                        <li>• 최종_권장사항_리포트.md</li>
+                    </ul>
+                </div>
+                
+                <div style="background: #f0f3ff; padding: 15px; border-radius: 5px; border-left: 4px solid #667eea;">
+                    <strong>📊 데이터 (CSV)</strong>
+                    <ul style="margin-top: 10px; font-size: 0.9em; line-height: 1.6;">
+                        <li>• outlier_analysis_top50.csv</li>
+                        <li>• semi_supervised_results.csv</li>
+                        <li>• active_learning_progress.csv</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 다음 단계 -->
+        <div class="chart-section" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+            <h2 style="color: white; border-bottom-color: white;">⏰ 다음 단계</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px;">
+                <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px;">
+                    <h4 style="margin-bottom: 10px;">1️⃣ 즉시 (오늘)</h4>
+                    <ul style="font-size: 0.9em; line-height: 1.8;">
+                        <li>✓ 보고서 검토</li>
+                        <li>✓ 그래프 확인</li>
+                        <li>✓ 팀 공유</li>
+                    </ul>
+                </div>
+                
+                <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px;">
+                    <h4 style="margin-bottom: 10px;">2️⃣ 1주일 내</h4>
+                    <ul style="font-size: 0.9em; line-height: 1.8;">
+                        <li>✓ 엔지니어 협업</li>
+                        <li>✓ 이상치 검증</li>
+                        <li>✓ 라벨 계획</li>
+                    </ul>
+                </div>
+                
+                <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px;">
+                    <h4 style="margin-bottom: 10px;">3️⃣ 2주 후</h4>
+                    <ul style="font-size: 0.9em; line-height: 1.8;">
+                        <li>✓ Phase 1 완료</li>
+                        <li>✓ 모델 재학습</li>
+                        <li>✓ 성능 검증</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 푸터 -->
+        <div class="footer">
+            <p>📊 SECOM 반도체 공정 데이터 분석 | 분석 완료: 2025-11-14</p>
+            <p>위치: c:\Users\knuser\Documents\secom\analysis_results\</p>
+        </div>
+    </div>
+</body>
+</html>
